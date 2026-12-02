@@ -1,7 +1,7 @@
 import math
 
-from flask import render_template, request, redirect
-from eapp import app, dao, login
+from flask import render_template, request, redirect, flash, session
+from eapp import app, dao, login, utils
 from flask_login import login_user, logout_user
 
 
@@ -25,14 +25,16 @@ def login_process():
     password = request.form.get('password')
 
     u = dao.authenticate(username=username, password=password)
+    next = request.args.get('next')
     if u:
         login_user(user=u)
 
-    next = request.args.get('next')
-    if next:
-        return redirect(next)
+        if next:
+            return redirect(next)
+    else:
+        flash('Thông tin đăng nhập không hợp lệ! Vui lòng kiểm tra lại!', 'danger')
 
-    return redirect('/admin')
+    return redirect('/login') if next else redirect('/admin')
 
 @app.route('/logout')
 def logout_process():
@@ -48,22 +50,95 @@ def register_view():
 def register_process():
     password = request.form.get('password')
     confirm = request.form.get('confirm')
-    print(password, confirm)
+    username = request.form.get('username')
 
-    err_msg = ''
     if not password or not confirm or password != confirm:
-        err_msg = 'Mật khẩu KHÔNG khớp!'
+        flash('Mật khẩu KHÔNG khớp!', 'danger')
+    elif dao.check_existing_username(username=username):
+        flash(f'Username {username} đã tồn tại!', 'danger')
     else:
-        # ...
-        return redirect('/login')
+        data = request.form.copy()
+        del data['confirm']
+        avatar = request.files.get('avatar')
 
-    return render_template('register.html', err_msg=err_msg)
+        try:
+            dao.add_user(**data, avatar=avatar)
+        except Exception as ex:
+            flash(f'Đăng ký tài khoản thất bại, lý do: f{str(ex)}')
+        else:
+            return redirect('/login')
+
+    return redirect('/register')
+
+@app.route('/cart')
+def cart():
+    return render_template('cart.html')
+
+@app.route('/api/carts', methods=['post'])
+def add_to_cart():
+    cart = session.get('cart')
+    if not cart:
+        cart = {}
+
+    id = str(request.json.get('id'))
+    if id in cart:
+        cart[id]["quantity"] += 1
+    else:
+        cart[id] = {
+            "id": id,
+            "name": request.json.get('name'),
+            "price": request.json.get('price'),
+            "quantity": 1
+        }
+
+    session['cart'] = cart
+
+
+    '''
+    "1": {
+        "id": 1,
+        "name": "abc",
+        "price": 123,
+        "quantity": 2
+    }, "2": {
+        "id": 1,
+        "name": "abc",
+        "price": 123,
+        "quantity": 1
+    }
+    '''
+    print(cart)
+
+    return utils.count_cart(cart)
+
+
+@app.route('/api/carts/<product_id>', methods=['put'])
+def update_cart(product_id):
+    cart = session.get('cart')
+
+    if cart and product_id in cart:
+        cart[product_id]['quantity'] = int(request.json.get('quantity', cart[product_id]['quantity']))
+        session['cart'] = cart
+
+    return utils.count_cart(cart)
+
+
+@app.route('/api/carts/<product_id>', methods=['delete'])
+def delete_cart(product_id):
+    cart = session.get('cart')
+
+    if cart and product_id in cart:
+        del cart[product_id]
+        session['cart'] = cart
+
+    return utils.count_cart(cart)
+
 
 @app.context_processor
 def common_responses():
-
     return {
-        'categories': dao.load_categories()
+        'categories': dao.load_categories(),
+        'carts': utils.count_cart(session.get('cart'))
     }
 
 @login.user_loader
