@@ -1,5 +1,3 @@
-from dis import FOR_ITER
-
 from sqlalchemy import Column, Integer, Float, String, Text, Boolean, ForeignKey, Enum, DateTime
 from sqlalchemy.orm import relationship
 from eapp import db, app
