@@ -6,7 +6,7 @@ from eapp.models import Category, Product, UserRoleEnum
 from eapp import app, db, dao
 from flask_admin import Admin, AdminIndexView
 from flask_login import logout_user, current_user
-from flask import redirect
+from flask import redirect, request
 
 
 class MyAdminIndexView(AdminIndexView):
@@ -43,7 +43,9 @@ class ProductView(AdminView):
 class StatsView(BaseAdminView):
     @expose('/')
     def index(self):
-        return self.render('admin/stats.html')
+        return self.render('admin/stats.html',
+                           revenue_products=dao.stats_revenue_by_product(kw=request.args.get('kw')),
+                           revenue_time=dao.stats_revenue_by_time(time=request.args.get('time', 'month'), year=request.args.get('year')))
 
 
 class LogoutView(BaseAdminView):

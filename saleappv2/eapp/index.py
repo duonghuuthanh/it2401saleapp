@@ -2,7 +2,7 @@ import math
 
 from flask import render_template, request, redirect, flash, session
 from eapp import app, dao, login, utils
-from flask_login import login_user, logout_user
+from flask_login import login_user, logout_user, login_required
 
 
 @app.route('/')
@@ -132,6 +132,19 @@ def delete_cart(product_id):
         session['cart'] = cart
 
     return utils.count_cart(cart)
+
+@app.route('/api/pay', methods=['post'])
+@login_required
+def pay():
+    cart = session.get('cart')
+
+    try:
+        dao.add_receipt(cart)
+    except Exception as ex:
+        return {'status': 500, 'err_msg': str(ex)}
+    else:
+        del session['cart']
+        return {'status': 200}
 
 
 @app.context_processor
