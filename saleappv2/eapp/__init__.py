@@ -5,7 +5,7 @@ import cloudinary
 
 app = Flask(__name__)
 app.secret_key = '*^(HKHGHJVJKHJKH(*@*(Y@*@YSUSGUSIGSUI'
-app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:root@localhost/saledb?charset=utf8mb4"
+app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://3omZrPKyoLuqbfc.root:qtAcP8pHckT7ZeI5@gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/saledb?charset=utf8mb4"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = True
 app.config['PAGE_SIZE'] = 8
 
@@ -17,3 +17,5 @@ cloudinary.config(
     api_key='792844686918347',
     api_secret='T8ys_Z9zaKSqmKWa4K1RY6DXUJg'
 )
+
+from eapp import index, admin
