@@ -5,7 +5,6 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
 
-
         import hashlib
         if User.query.filter(User.user_role==UserRoleEnum.ADMIN).count() == 0:
             u = User(name='admin', username='admin',
