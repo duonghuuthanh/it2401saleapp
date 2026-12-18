@@ -21,7 +21,7 @@ def load_products(kw=None, cate_id=None, page=1):
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
 
-    return query.order_by('id').slice(start, start + page_size).all()
+    return query.order_by(Product.id.desc()).slice(start, start + page_size).all()
 
 def count_products():
     return Product.query.count()
